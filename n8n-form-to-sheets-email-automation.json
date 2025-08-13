@@ -1,0 +1,324 @@
+{
+  "name": "n8nForm1",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Demo Form",
+        "formDescription": "Demo form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "Enter Your name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Enter Your Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Country",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "India"
+                  },
+                  {
+                    "option": "Pakistan"
+                  },
+                  {
+                    "option": "Others"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Age",
+              "fieldType": "number",
+              "placeholder": "Enter your age"
+            },
+            {
+              "fieldLabel": "Password",
+              "fieldType": "password",
+              "placeholder": "Enter Your password",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -624,
+        192
+      ],
+      "id": "c0c9102b-60f3-48a0-a48d-5d86edbb47f7",
+      "name": "On form submission",
+      "webhookId": "13fbbb98-e118-403c-b722-f787874858cb"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "10kAtbF57dpDho2ojeEcRlC8PEm0_Mtdn5ZwMSv2c2jY",
+          "mode": "list",
+          "cachedResultName": "n8n_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10kAtbF57dpDho2ojeEcRlC8PEm0_Mtdn5ZwMSv2c2jY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10kAtbF57dpDho2ojeEcRlC8PEm0_Mtdn5ZwMSv2c2jY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $json.Name }}",
+            "Country": "={{ $json.Country }}",
+            "Age": "={{ $json.Age }}",
+            "Password": "={{ $json.Password }}",
+            "Submit Time": "={{ $json.formattedDate }}\n\n",
+            "Email": "={{ $json.Email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Password",
+              "displayName": "Password",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Submit Time",
+              "displayName": "Submit Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -176,
+        192
+      ],
+      "id": "a70cea88-f0b3-4a37-bfe6-c134c6669140",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "sibc7QjpBOKEuC5E",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const moment = require('moment');\n\nreturn items.map(item => {\n  return {\n    json: {\n      ...item.json,\n      formattedDate: moment(item.json.submittedAt)\n        .utcOffset(\"+05:30\") // Force IST offset\n        .format(\"DD MMM YYYY, hh:mm A\")\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        192
+      ],
+      "id": "921751bf-5a9e-45f5-8d24-b9454d4dc368",
+      "name": "change the format of submit date"
+    },
+    {
+      "parameters": {
+        "sendTo": "deepakkmohanty.ds@gmail.com",
+        "subject": "New Form Submission",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>New Form Submission</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      color: #333;\n      line-height: 1.5;\n      padding: 20px; /* some breathing space from email edge */\n    }\n    .container {\n      border: 1px solid #ddd;\n      border-radius: 8px;\n      background-color: #f9f9f9;\n      padding: 20px;\n      max-width: 600px; /* keep it readable */\n    }\n    h2 {\n      color: #4CAF50;\n      margin-bottom: 10px;\n    }\n    .details {\n      margin-top: 15px;\n    }\n    .details p {\n      margin: 6px 0;\n    }\n    .label {\n      font-weight: bold;\n      display: inline-block;\n      width: 110px; /* aligns values nicely */\n    }\n    .footer {\n      font-size: 12px;\n      color: #777;\n      margin-top: 20px;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h2>📧 New Form Submission</h2>\n    <p>Hello,</p>\n    <p>We have received a new form submission. Here are the details:</p>\n\n    <div class=\"details\">\n      <p><span class=\"label\">Name:</span> {{ $('change the format of submit date').item.json.Name }}</p>\n      <p><span class=\"label\">Email:</span> {{ $('On form submission').item.json.Email }}</p>\n      <p><span class=\"label\">Country:</span> {{ $('change the format of submit date').item.json.Country }}</p>\n      <p><span class=\"label\">Age:</span> {{ $('change the format of submit date').item.json.Age }}</p>\n      <p><span class=\"label\">Password:</span> {{ $('change the format of submit date').item.json.Password }}</p>\n      <p><span class=\"label\">Submitted At:</span> {{ $('change the format of submit date').item.json.formattedDate }}</p>\n    </div>\n\n    <p>Thank you,<br>The n8n Automation Bot 🤖</p>\n\n    <div class=\"footer\">\n      <p>This is an automated email, please do not reply.</p>\n    </div>\n  </div>\n</body>\n</html>\n",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Kumar Deepak"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        32,
+        192
+      ],
+      "id": "9d84db41-666b-4332-9afa-544b24181ddb",
+      "name": "Send msg to Owner",
+      "webhookId": "eaaec980-b54e-4bbc-b52d-358b88a6da07",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Bo9W9fBlnrR4garG",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "Thank you for your submission!",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      background-color: #ffffff;\n      margin: 0;\n      padding: 20px;\n    }\n    .container {\n      border: 1px solid #ddd;\n      border-radius: 6px;\n      padding: 20px;\n      max-width: 600px;\n      background-color: #ffffff;\n      color: #333;\n    }\n    .header {\n      font-size: 20px;\n      font-weight: bold;\n      color: #1a73e8; /* Blue color */\n      margin-bottom: 10px;\n    }\n    .details {\n      background-color: #f9f9f9;\n      padding: 15px;\n      border-radius: 6px;\n    }\n    .details p {\n      margin: 8px 0;\n      font-size: 14px;\n    }\n    .footer {\n      font-size: 12px;\n      color: #777;\n      margin-top: 20px;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"header\">Thank You, {{ $('On form submission').item.json.Name }}</div>\n    <p>We have received your form submission successfully.</p>\n    <p>Here’s what you submitted:</p>\n\n    <div class=\"details\">\n      <p><strong>Email:</strong> {{ $('On form submission').item.json.Email }}</p>\n      <p><strong>Country:</strong> {{ $('On form submission').item.json.Country }}</p>\n      <p><strong>Age:</strong> {{ $('On form submission').item.json.Age }}</p>\n      <p><strong>Submitted At:</strong> {{ $('change the format of submit date').item.json.formattedDate }}</p>\n    </div>\n\n    <p>We appreciate your time and will get back to you soon if needed.</p>\n\n    <div class=\"footer\">\n      This is an automated email, please do not reply.\n    </div>\n  </div>\n</body>\n</html>\n",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Kumar Deepak"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        192
+      ],
+      "id": "be12834c-7d95-4940-bf15-6573e3d9fcea",
+      "name": "Send msg back to User",
+      "webhookId": "689942de-99ee-431f-8fdb-97d5ad75cb0f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Bo9W9fBlnrR4garG",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## **Demo Form Automation**  \n\n**Purpose:** Automatically process form submissions.  \n\n**Steps:**  \n1. **Trigger:** Start when user submits \"Demo Form\".  \n2. **Format Date:** Convert to IST, readable format.  \n3. **Store Data:** Append all details to Google Sheet.  \n4. **Notify Owner:** Email with full submission details.  \n5. **Confirm to User:** Thank-you email with their submitted info.  \n",
+        "height": 256,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "650431a7-c066-4c88-84b3-37a3c10cfbfe",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "change the format of submit date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "change the format of submit date": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send msg to Owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send msg to Owner": {
+      "main": [
+        [
+          {
+            "node": "Send msg back to User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send msg back to User": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1b6873e2-aaf4-4c5c-9c9a-62221764a1d2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cd1532e66736ba1101584ca5e5daabe7c26b56f3d6c88398ed652d60aa39541f"
+  },
+  "id": "7yA9UIkYyulxb7dE",
+  "tags": [
+    {
+      "createdAt": "2025-08-12T23:59:30.380Z",
+      "updatedAt": "2025-08-12T23:59:30.380Z",
+      "id": "O56i404FJeVggiXM",
+      "name": "form1"
+    }
+  ]
+}
